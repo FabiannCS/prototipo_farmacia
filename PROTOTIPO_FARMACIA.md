@@ -185,14 +185,14 @@ El stock de un producto **no se guarda**: se calcula sumando `cantidadActual` de
 ### 8.3 Ventas
 **Nueva venta** (dos columnas):
 - Izquierda: buscador por nombre o código, filtro por categoría, productos con stock y etiqueta de receta
-- Al agregar un producto se elige la presentación (unidad, blíster o caja) y la cantidad
-- Derecha: detalle, descuento, total, casilla de receta cuando aplique, método de pago, monto recibido y cambio
+- Cada producto elige la presentación (unidad, blíster o caja) en su fila y se agrega con un clic; la cantidad se ajusta con − / + en el detalle
+- Derecha: detalle simple, total, casilla de receta cuando aplique, método de pago, monto recibido y cambio (sin descuento manual)
 - "Confirmar venta" deshabilitado si no hay ítems, falta verificar la receta o el pago no alcanza
 
 **Nota de compra** (modal al confirmar):
 - Número, fecha y hora, cliente, vendedor
 - Productos con presentación, cantidad, precio y subtotal
-- Descuento, total, método de pago, cambio
+- Subtotal, descuento (solo si la venta lo tiene; las nuevas se registran sin descuento), total, método de pago, monto recibido y cambio
 - Leyenda: "Documento sin valor fiscal"
 - Imprimir (`window.print()` con CSS a 80 mm) y Nueva venta
 
@@ -260,59 +260,59 @@ Todo el trabajo visual se hace con la skill **impeccable**. Contexto para pasarl
 Ejecutar en orden. No pasar de fase sin cumplir el "Listo cuando".
 
 ### Fase 0: Base
-- [ ] T0.1 Crear estructura de carpetas y archivos
-- [ ] T0.2 Definir el contexto de diseño con impeccable usando la sección 9
-- [ ] T0.3 Crear `tokens.css` y `base.css`
-- [ ] T0.4 Maquetar sidebar, área de contenido y `router.js`
+- [x] T0.1 Crear estructura de carpetas y archivos
+- [x] T0.2 Definir el contexto de diseño con impeccable usando la sección 9
+- [x] T0.3 Crear `tokens.css` y `base.css`
+- [x] T0.4 Maquetar sidebar, área de contenido y `router.js`
 
 **Listo cuando:** se navega entre secciones sin errores en consola.
 
 ### Fase 1: Datos, lotes y FEFO
-- [ ] T1.1 Crear `config.js` y `data.js`
-- [ ] T1.2 Crear `store.js` con persistencia en `localStorage`
-- [ ] T1.3 Conversión entre caja, blíster y unidad
-- [ ] T1.4 Cálculo de stock disponible a partir de los lotes
-- [ ] T1.5 Descuento FEFO, incluyendo ventas que abarcan varios lotes
-- [ ] T1.6 Devolución a los lotes de origen al anular
+- [x] T1.1 Crear `config.js` y `data.js`
+- [x] T1.2 Crear `store.js` con persistencia en `localStorage`
+- [x] T1.3 Conversión entre caja, blíster y unidad
+- [x] T1.4 Cálculo de stock disponible a partir de los lotes
+- [x] T1.5 Descuento FEFO, incluyendo ventas que abarcan varios lotes
+- [x] T1.6 Devolución a los lotes de origen al anular
 
 **Listo cuando:** con A = 8 (vence antes) y B = 100, vender 15 deja A = 0 y B = 93, y anular devuelve A = 8 y B = 100.
 
 ### Fase 2: Login y roles
-- [ ] T2.1 Pantalla de login con acceso rápido
-- [ ] T2.2 Sesión simulada y cierre de sesión
-- [ ] T2.3 Protección de vistas y acciones según la sección 5
+- [x] T2.1 Pantalla de login con acceso rápido
+- [x] T2.2 Sesión simulada y cierre de sesión
+- [x] T2.3 Protección de vistas y acciones según la sección 5
 
 **Listo cuando:** el vendedor no puede entrar a una vista de administrador, ni siquiera escribiendo la URL.
 
 ### Fase 3: Inventario
-- [ ] T3.1 Gestión de vitrinas
-- [ ] T3.2 Tabla de medicamentos con búsqueda y filtros
-- [ ] T3.3 Formulario de registro de medicamento con primer lote
-- [ ] T3.4 Editar y desactivar medicamentos
-- [ ] T3.5 Detalle con lotes y vencimientos
-- [ ] T3.6 Ingresos y egresos por lote
-- [ ] T3.7 Historial de movimientos
+- [x] T3.1 Gestión de vitrinas
+- [x] T3.2 Tabla de medicamentos con búsqueda y filtros
+- [x] T3.3 Formulario de registro de medicamento con primer lote
+- [x] T3.4 Editar y desactivar medicamentos
+- [x] T3.5 Detalle con lotes y vencimientos
+- [x] T3.6 Ingresos y egresos por lote
+- [x] T3.7 Historial de movimientos
 
 **Listo cuando:** se registra un medicamento nuevo con su lote, aparece en la tabla con el stock correcto y sigue ahí tras recargar.
 
 ### Fase 4: Ventas
-- [ ] T4.1 Buscador de medicamentos vendibles
-- [ ] T4.2 Selector de presentación y cantidad
-- [ ] T4.3 Detalle de venta, descuento, pago y cambio
-- [ ] T4.4 Verificación de receta
-- [ ] T4.5 Confirmación con descuento FEFO y movimientos
-- [ ] T4.6 Nota de compra con vista de impresión
-- [ ] T4.7 Historial y anulación
+- [x] T4.1 Buscador de medicamentos vendibles
+- [x] T4.2 Selector de presentación en la fila y cantidad en el detalle
+- [x] T4.3 Detalle de venta simple, pago y cambio
+- [x] T4.4 Verificación de receta
+- [x] T4.5 Confirmación con descuento FEFO y movimientos
+- [x] T4.6 Nota de compra con vista de impresión
+- [x] T4.7 Historial y anulación
 
 **Listo cuando:** se puede vender 1 tableta suelta, se puede vender 1 caja, y un medicamento con receta no se vende sin verificarla.
 
 ### Fase 5: Dashboard
-- [ ] T5.1 Indicadores principales
-- [ ] T5.2 Gráfico de ventas de 7 días
-- [ ] T5.3 Productos más vendidos
-- [ ] T5.4 Resumen por vitrina
-- [ ] T5.5 Avisos de stock y de lotes
-- [ ] T5.6 Vista reducida para el vendedor
+- [x] T5.1 Indicadores principales
+- [x] T5.2 Gráfico de ventas de 7 días
+- [x] T5.3 Productos más vendidos
+- [x] T5.4 Resumen por vitrina
+- [x] T5.5 Avisos de stock y de lotes
+- [x] T5.6 Vista reducida para el vendedor
 
 **Listo cuando:** una venta que deja un medicamento en su stock mínimo hace aparecer el aviso y actualiza las cifras.
 

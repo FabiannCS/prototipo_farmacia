@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Farmacia · Sistema de gestión</title>
+  <link rel="icon" href="assets/icons/farmacia.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/views.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <div class="app-shell" id="app">
+    <aside class="sidebar" aria-label="Navegación principal">
+      <a class="marca" href="#/dashboard" aria-label="Farmacia, ir al dashboard">
+        <span class="marca__icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M12 5.5v13M5.5 12h13"/>
+          </svg>
+        </span>
+        <span class="marca__texto">
+          <span class="marca__nombre" id="marca-nombre">Farmacia</span>
+          <span class="marca__sub">Sistema de gestión</span>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="Módulos">
+        <p class="nav__titulo">Módulos</p>
+        <a class="nav__enlace" href="#/dashboard" data-ruta="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/>
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/>
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>
+          </svg>
+          Dashboard
+        </a>
+        <a class="nav__enlace" href="#/ventas" data-ruta="ventas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/>
+            <path d="M9.5 8.5h5M9.5 12h5M9.5 15.5h3"/>
+          </svg>
+          Ventas
+        </a>
+        <a class="nav__enlace" href="#/inventario" data-ruta="inventario">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 8.5h17v10a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/>
+            <path d="M3 3.5h18v5H3z"/>
+            <path d="M10 12.5h4"/>
+          </svg>
+          Inventario
+        </a>
+      </nav>
+
+      <div class="sesion" id="sesion-panel" hidden>
+        <div class="sesion__usuario">
+          <span class="sesion__iniciales" id="sesion-iniciales" aria-hidden="true"></span>
+          <div class="sesion__texto">
+            <strong id="sesion-nombre"></strong>
+            <span class="sesion__rol" id="sesion-rol"></span>
+          </div>
+        </div>
+        <button type="button" class="btn btn--secundario btn--chico sesion__salir" id="btn-cerrar-sesion">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 4.5h3A1.5 1.5 0 0 1 19 6v12a1.5 1.5 0 0 1-1.5 1.5h-3"/>
+            <path d="M10 8l-4 4 4 4M6 12h9"/>
+          </svg>
+          Cerrar sesión
+        </button>
+      </div>
+    </aside>
+
+    <main class="main" id="contenido" tabindex="-1">
+      <div class="main__contenido" id="vista" aria-live="off"></div>
+    </main>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/views/login.js"></script>
+  <script src="js/views/dashboard.js"></script>
+  <script src="js/views/ventas.js"></script>
+  <script src="js/views/inventario.js"></script>
+</body>
+</html>

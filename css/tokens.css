@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Tokens · Farmacia / Sistema de gestión
+   Base clara y neutra con acento verde azulado. Un solo lugar para ajustar
+   color, tipografía, espaciado, radios, sombras y movimiento.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Superficies y tinta ---------------------------------------------------- */
+  --fondo: #f3f6f5;
+  --superficie: #ffffff;
+  --superficie-2: #eef3f1;
+  --superficie-3: #e4ece9;
+  --borde: #d8e2df;
+  --borde-fuerte: #c3d0cc;
+
+  --tinta: #101f1b;
+  --tinta-2: #44554f;
+  --tinta-3: #5b6b65;
+  --tinta-inversa: #ffffff;
+
+  /* Acento ----------------------------------------------------------------- */
+  --acento: #0b6b5b;
+  --acento-fuerte: #075244;
+  --acento-tinta: #06483c;
+  --acento-suave: #e0f0ec;
+  --acento-borde: #b5d9d0;
+
+  /* Estados ---------------------------------------------------------------- */
+  --peligro: #b3261e;
+  --peligro-fuerte: #8f1d17;
+  --peligro-suave: #fcecea;
+  --peligro-borde: #f0c7c3;
+
+  --aviso: #8a5200;
+  --aviso-fuerte: #6d4100;
+  --aviso-suave: #fdf3e1;
+  --aviso-borde: #ecd2a4;
+
+  --exito: var(--acento);
+  --exito-fuerte: var(--acento-fuerte);
+  --exito-suave: var(--acento-suave);
+  --exito-borde: var(--acento-borde);
+
+  /* Tipografía ------------------------------------------------------------- */
+  --fuente: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  --texto-xs: 0.75rem;      /* 12 */
+  --texto-sm: 0.8125rem;    /* 13 */
+  --texto-base: 0.9375rem;  /* 15 */
+  --texto-md: 1rem;         /* 16 */
+  --texto-lg: 1.125rem;     /* 18 */
+  --texto-xl: 1.375rem;     /* 22 */
+  --texto-2xl: 1.75rem;     /* 28 */
+  --texto-3xl: 2.25rem;     /* 36 */
+
+  --interlinea: 1.55;
+  --interlinea-titulo: 1.18;
+  --peso-normal: 400;
+  --peso-medio: 500;
+  --peso-semi: 600;
+  --peso-fuerte: 700;
+
+  /* Espaciado (base 4 px) -------------------------------------------------- */
+  --e-05: 0.125rem;         /* medio paso: 2 px */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.25rem;
+  --e-6: 1.5rem;
+  --e-7: 2rem;
+  --e-8: 2.5rem;
+  --e-9: 3.5rem;
+
+  /* Radios ----------------------------------------------------------------- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-full: 999px;
+
+  /* Sombras de profundidad: desplazamiento + desenfoque ---------------------- */
+  --sombra-1: 0 1px 2px rgba(16, 31, 27, 0.05), 0 1px 3px rgba(16, 31, 27, 0.05);
+  --sombra-2: 0 2px 6px rgba(16, 31, 27, 0.06), 0 10px 28px rgba(16, 31, 27, 0.07);
+  --sombra-3: 0 12px 40px rgba(16, 31, 27, 0.16);
+  /* Anillo de foco: nunca es el único indicador, acompaña al borde de acento */
+  --sombra-foco: 0 0 0 3px rgba(11, 107, 91, 0.22);
+
+  /* Movimiento ------------------------------------------------------------- */
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 240ms;
+  --ease: cubic-bezier(0.2, 0.75, 0.3, 1);
+  --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Layout ----------------------------------------------------------------- */
+  --ancho-sidebar: 15.5rem;
+  --ancho-contenido: 78rem;
+  --alto-control: 2.5rem;
+
+  /* Capas ------------------------------------------------------------------ */
+  --z-toast: 80;
+  --z-modal: 70;
+  --z-cabecera: 40;
+}
