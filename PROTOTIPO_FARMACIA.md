@@ -317,11 +317,11 @@ Ejecutar en orden. No pasar de fase sin cumplir el "Listo cuando".
 **Listo cuando:** una venta que deja un medicamento en su stock mínimo hace aparecer el aviso y actualiza las cifras.
 
 ### Fase 6: Pulido
-- [ ] T6.1 Animaciones
-- [ ] T6.2 Estados vacíos, de error y de éxito
-- [ ] T6.3 Responsive (1366 px y tablet)
-- [ ] T6.4 Auditoría y pulido visual con impeccable
-- [ ] T6.5 "Restablecer demo" y revisión de que no haya nombres comerciales inventados
+- [x] T6.1 Animaciones
+- [x] T6.2 Estados vacíos, de error y de éxito
+- [x] T6.3 Responsive (1366 px y tablet)
+- [x] T6.4 Auditoría y pulido visual con impeccable
+- [x] T6.5 "Restablecer demo" y revisión de que no haya nombres comerciales inventados
 
 **Listo cuando:** se completa el guion de la sección 12 de principio a fin sin errores.
 

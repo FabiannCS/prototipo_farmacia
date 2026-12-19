@@ -17,6 +17,8 @@
   }
   var filtros = filtrosIniciales();
   var filtrosMov = filtrosMovIniciales();
+  /* Producto cuya fila se resalta brevemente tras un movimiento de stock. */
+  var resaltarId = '';
 
   var FORMAS = ['tableta', 'cápsula', 'jarabe', 'crema', 'ampolla', 'otro'];
   var UNIDADES_MINIMAS = ['tableta', 'cápsula', 'frasco', 'sobre', 'inhalador', 'ampolla', 'unidad'];
@@ -258,7 +260,11 @@
         '" aria-label="Reactivar ' + UI.esc(nombreCompleto(p)) + '">Reactivar</button>';
     }
     var almacen = Store.getAlmacen(p.almacenId);
-    return '<tr' + (p.activo ? '' : ' class="fila-inactiva"') + '>' +
+    var clases = [];
+    if (!p.activo) clases.push('fila-inactiva');
+    if (p.id === resaltarId) clases.push('fila-cambiada');
+    return '<tr' + (clases.length ? ' class="' + clases.join(' ') + '"' : '') +
+      ' data-producto="' + UI.esc(p.id) + '">' +
       '<td>' +
         '<div class="celda-nombre">' +
           '<span class="celda-nombre__principal"><strong>' + UI.esc(p.nombre) + '</strong>' +
@@ -284,6 +290,7 @@
     var tbody = panel.querySelector('#med-tbody');
     if (!tbody) return;
     if (!lista.length) {
+      resaltarId = '';
       tbody.innerHTML =
         '<tr><td colspan="6">' +
           '<div class="tabla-vacia">' +
@@ -296,6 +303,7 @@
       return;
     }
     tbody.innerHTML = lista.map(function (p) { return filaMedicamento(p, esAdmin); }).join('');
+    resaltarId = '';
   }
 
   function montarMedicamentos(panel, esAdmin) {
@@ -840,6 +848,7 @@
       modal.cerrar();
       if (esNuevo) {
         filtros = filtrosIniciales();
+        resaltarId = r.producto.id;
         UI.toast('Medicamento registrado: ' + nombreCompleto(r.producto) +
           (r.lote ? ' con su primer lote.' : ' (sin lotes por ahora).'), 'exito');
       } else {
@@ -1079,6 +1088,7 @@
       if (!r.ok) { mostrarError(r.error); return; }
 
       modal.cerrar();
+      resaltarId = r.producto.id;
       UI.toast('Ingreso registrado: +' + r.unidades + ' ' +
         Store.plural(r.producto.unidadMinima, r.unidades) + ' de ' + nombreCompleto(r.producto) +
         ' (lote ' + r.lote.numeroLote + ').', 'exito');
@@ -1247,6 +1257,7 @@
       if (!r.ok) { mostrarError(r.error); return; }
 
       modal.cerrar();
+      resaltarId = r.producto.id;
       UI.toast('Egreso registrado: −' + r.unidades + ' ' +
         Store.plural(r.producto.unidadMinima, r.unidades) + ' de ' + nombreCompleto(r.producto) +
         ' (lote ' + r.lote.numeroLote + ').', 'exito');
@@ -1562,4 +1573,11 @@
     pintarLotesFiltro(panel);
     pintarMovimientos(panel);
   }
+
+  /* La demo restablecida limpia filtros y resaltados en memoria. */
+  document.addEventListener('demo:reiniciada', function () {
+    filtros = filtrosIniciales();
+    filtrosMov = filtrosMovIniciales();
+    resaltarId = '';
+  });
 })();

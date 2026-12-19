@@ -1210,6 +1210,48 @@
   color: var(--peligro-fuerte);
 }
 
+.item-venta--entrando {
+  animation: item-venta-entrada var(--dur-2) var(--ease-salida) both;
+}
+
+.item-venta--saliendo {
+  pointer-events: none;
+  animation: item-venta-salida var(--dur-1) var(--ease) both;
+}
+
+@keyframes item-venta-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes item-venta-salida {
+  to {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+/* Fila cuyo stock cambió: destello breve que vuelve al fondo normal */
+.fila-cambiada td {
+  animation: fila-cambiada 1.6s var(--ease);
+}
+
+@keyframes fila-cambiada {
+  0%,
+  35% {
+    background: var(--acento-suave);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
 .venta__form {
   display: flex;
   flex-direction: column;

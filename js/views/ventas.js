@@ -40,6 +40,8 @@
   var formVenta = formInicial();
   var filtrosCatalogo = filtrosCatalogoIniciales();
   var filtrosHistorial = filtrosHistorialIniciales();
+  /* Línea recién agregada: se anima al pintar; se limpia tras usarla. */
+  var claveEntrada = '';
 
   /* ------------------------------------------------------------------------
      Utilidades
@@ -52,6 +54,15 @@
   function usuarioActual() {
     var sesion = Auth.sesion();
     return sesion ? sesion.nombre : 'Sistema';
+  }
+
+  function sinMovimiento() {
+    return typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function claveLinea(linea) {
+    return linea.productoId + '|' + linea.presentacion;
   }
 
   function etiquetaPresentacion(clave) {
@@ -227,6 +238,7 @@
      ------------------------------------------------------------------------ */
 
   function montarNuevaVenta(panel) {
+    claveEntrada = '';
     var categorias = Store.getCategorias().map(function (categoria) {
       return { valor: categoria, etiqueta: categoria };
     });
@@ -444,8 +456,10 @@
       var unidades = unidadesLinea(linea);
       var subtotal = redondear(precio * linea.cantidad);
       var nombre = nombreCompleto(producto);
+      var clave = claveLinea(linea);
+      var entrando = clave === claveEntrada ? ' item-venta--entrando' : '';
 
-      return '<article class="item-venta">' +
+      return '<article class="item-venta' + entrando + '" data-indice="' + indice + '" data-linea="' + UI.esc(clave) + '">' +
         '<div class="item-venta__principal">' +
           '<div class="item-venta__info">' +
             '<strong class="item-venta__nombre">' + UI.esc(nombre) + '</strong>' +
@@ -464,6 +478,8 @@
         '</div>' +
       '</article>';
     }).join('');
+
+    claveEntrada = '';
   }
 
   function actualizarResumen() {
@@ -538,9 +554,25 @@
 
   function quitarLinea(indice) {
     if (!carrito[indice]) return;
-    carrito.splice(indice, 1);
-    pintarItems();
-    actualizarResumen();
+
+    var caja = document.getElementById('vd-items');
+    var item = caja ? caja.querySelector('.item-venta[data-indice="' + indice + '"]') : null;
+    if (item && item.classList.contains('item-venta--saliendo')) return;
+
+    function quitar() {
+      if (!carrito[indice]) return;
+      carrito.splice(indice, 1);
+      pintarItems();
+      actualizarResumen();
+    }
+
+    if (!item || sinMovimiento()) {
+      quitar();
+      return;
+    }
+
+    item.classList.add('item-venta--saliendo');
+    setTimeout(quitar, 120);
   }
 
   /* Agrega 1 unidad de la presentación elegida en la fila del catálogo.
@@ -583,6 +615,10 @@
     }
 
     carrito = candidato;
+    claveEntrada = claveLinea({
+      productoId: producto.id,
+      presentacion: elegida.clave
+    });
     pintarItems();
     actualizarResumen();
   }
@@ -606,6 +642,7 @@
     carrito = carritoInicial();
     formVenta = formInicial();
     filtrosCatalogo = filtrosCatalogoIniciales();
+    claveEntrada = '';
 
     UI.toast('Venta registrada: ' + venta.numeroNota, 'exito');
     Router.render();
@@ -911,4 +948,13 @@
       Router.render();
     });
   }
+
+  /* La demo restablecida borra también el borrador de venta en memoria. */
+  document.addEventListener('demo:reiniciada', function () {
+    carrito = carritoInicial();
+    formVenta = formInicial();
+    filtrosCatalogo = filtrosCatalogoIniciales();
+    filtrosHistorial = filtrosHistorialIniciales();
+    claveEntrada = '';
+  });
 })();

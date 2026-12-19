@@ -27,6 +27,19 @@
     vencidos: 'No hay lotes vencidos.'
   };
 
+  var SVG = {
+    restablecer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v5h5"/><path d="M5.2 15.2A7.5 7.5 0 1 0 6.6 7.6L4 9.5"/></svg>'
+  };
+
+  function sinMovimiento() {
+    return typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function textoKpi(valor, formato) {
+    return formato === 'bs' ? UI.bs(valor) : String(Math.round(valor));
+  }
+
   function redondear(n) {
     return Math.round((n + Number.EPSILON) * 100) / 100;
   }
@@ -201,18 +214,44 @@
      Indicadores
      ------------------------------------------------------------------------ */
 
-  function indicador(etiqueta, clave, valor, nota, tono) {
+  function indicador(etiqueta, clave, valor, formato, nota, tono, animar) {
+    var inicial = animar ? textoKpi(0, formato) : textoKpi(valor, formato);
     return '<div class="dash-tira__item">' +
       '<dt class="dash-tira__etiqueta">' + UI.esc(etiqueta) + '</dt>' +
       '<dd>' +
-        '<span class="dash-tira__valor' + (tono ? ' dash-tira__valor--' + tono : '') + '" data-kpi="' + clave + '">' + UI.esc(valor) + '</span>' +
+        '<span class="dash-tira__valor' + (tono ? ' dash-tira__valor--' + tono : '') + '" data-kpi="' + clave +
+          '" data-valor="' + UI.esc(String(valor)) + '" data-formato="' + UI.esc(formato) + '">' + UI.esc(inicial) + '</span>' +
         '<span class="dash-tira__nota">' + UI.esc(nota) + '</span>' +
       '</dd>' +
     '</div>';
   }
 
+  function animarIndicadores(contenedor) {
+    if (sinMovimiento()) return;
+    var nodos = contenedor.querySelectorAll('[data-kpi][data-valor]');
+    Array.prototype.forEach.call(nodos, function (el) {
+      var destino = Number(el.getAttribute('data-valor')) || 0;
+      var formato = el.getAttribute('data-formato');
+      var duracion = 420;
+      var inicio = null;
+
+      function paso(ts) {
+        if (!el.isConnected) return;
+        if (inicio === null) inicio = ts;
+        var t = Math.min(1, (ts - inicio) / duracion);
+        var suave = 1 - Math.pow(1 - t, 3);
+        el.textContent = textoKpi(destino * suave, formato);
+        if (t < 1) requestAnimationFrame(paso);
+        else el.textContent = textoKpi(destino, formato);
+      }
+
+      requestAnimationFrame(paso);
+    });
+  }
+
   function renderIndicadores(datos, esCompleto) {
     var avisos = datos.avisos;
+    var animar = !sinMovimiento();
     var notaStockBajo = avisos.agotados.length
       ? 'Y ' + avisos.agotados.length + ' ' + (avisos.agotados.length === 1 ? 'agotado' : 'agotados')
       : 'Sin agotados';
@@ -223,30 +262,38 @@
         indicador(
           esCompleto ? 'Ventas de hoy' : 'Tus ventas de hoy',
           'ventas-hoy',
-          UI.bs(datos.totalHoy),
+          datos.totalHoy,
+          'bs',
           'Solo ventas completadas',
-          ''
+          '',
+          animar
         ) +
         indicador(
           esCompleto ? 'Número de ventas' : 'Tus ventas completadas',
           'num-ventas',
-          String(datos.numeroVentasHoy),
+          datos.numeroVentasHoy,
+          'entero',
           esCompleto ? 'Completadas hoy' : 'Hoy',
-          ''
+          '',
+          animar
         ) +
         indicador(
           'Productos con stock bajo',
           'stock-bajo',
-          String(avisos.stockBajo.length),
+          avisos.stockBajo.length,
+          'entero',
           notaStockBajo,
-          avisos.stockBajo.length ? 'aviso' : ''
+          avisos.stockBajo.length ? 'aviso' : '',
+          animar
         ) +
         indicador(
           'Lotes por vencer',
           'por-vencer',
-          String(avisos.porVencer.length),
+          avisos.porVencer.length,
+          'entero',
           notaPorVencer,
-          avisos.porVencer.length ? 'aviso' : ''
+          avisos.porVencer.length ? 'aviso' : '',
+          animar
         ) +
       '</dl>' +
     '</section>';
@@ -572,6 +619,29 @@
   }
 
   /* ------------------------------------------------------------------------
+     Restablecer demo (solo administrador)
+     ------------------------------------------------------------------------ */
+
+  function confirmarResetDemo() {
+    if (!Auth.puede('demo.restablecer')) return;
+    var modal = UI.modal({
+      titulo: 'Restablecer demo',
+      descripcion: 'Volver a los datos iniciales de la farmacia',
+      contenido: '<p class="modal__texto">Se borrarán las ventas, los movimientos y los cambios de inventario hechos en esta demo. ' +
+        'Volverán los medicamentos, lotes y usuarios de prueba. Esta acción no se puede deshacer.</p>',
+      pie: '<button type="button" class="btn btn--secundario" data-modal-cerrar>Cancelar</button>' +
+        '<button type="button" class="btn btn--peligro" data-confirmar-reset>Restablecer demo</button>'
+    });
+    modal.elemento.querySelector('[data-confirmar-reset]').addEventListener('click', function () {
+      Store.reiniciarDemo();
+      document.dispatchEvent(new CustomEvent('demo:reiniciada'));
+      modal.cerrar();
+      UI.toast('Demo restablecida con los datos iniciales.', 'exito');
+      Router.render();
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Vista
      ------------------------------------------------------------------------ */
 
@@ -580,6 +650,18 @@
     var sesion = Auth.sesion() || { nombre: '' };
     var datos = calcular(esCompleto, sesion);
     var fHoy = parsearFecha(datos.hoy);
+    var fechaHtml = '<p class="dash-fecha">Hoy · ' +
+      UI.esc(DIAS_LARGOS[fHoy.getDay()] + ' ' + UI.fechaCorta(datos.hoy)) +
+    '</p>';
+    var accionesHtml;
+    if (esCompleto) {
+      accionesHtml = '<div class="page-head__acciones dash-cabecera">' +
+        fechaHtml +
+        '<button type="button" class="btn btn--secundario" data-reset-demo>' + SVG.restablecer + 'Restablecer demo</button>' +
+      '</div>';
+    } else {
+      accionesHtml = fechaHtml;
+    }
 
     var cuerpo;
     if (esCompleto) {
@@ -607,14 +689,18 @@
                 : 'Tus ventas de hoy y los avisos de la farmacia.') +
             '</p>' +
           '</div>' +
-          '<p class="dash-fecha">Hoy · ' +
-            UI.esc(DIAS_LARGOS[fHoy.getDay()] + ' ' + UI.fechaCorta(datos.hoy)) +
-          '</p>' +
+          accionesHtml +
         '</header>' +
         renderIndicadores(datos, esCompleto) +
         cuerpo +
       '</div>';
 
     enlazarAvisos(contenedor);
+    animarIndicadores(contenedor);
+
+    var botonReset = contenedor.querySelector('[data-reset-demo]');
+    if (botonReset) {
+      botonReset.addEventListener('click', confirmarResetDemo);
+    }
   });
 })();
